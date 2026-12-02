@@ -1,16 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { shopifyFetch } from "@/lib/shopify";
-import { PRODUCTS_QUERY } from "@/lib/shopify-queries";
-import type { Product } from "@/lib/shopify-types";
-import { AddToCartButton } from "./add-to-cart-button";
-
-export const dynamic = "force-dynamic";
-
-const hasShopifyConfiguration = Boolean(
-  process.env.SHOPIFY_STORE_DOMAIN?.trim() &&
-    process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN?.trim()
-);
 
 const purchasableSystems = [
   {
@@ -138,21 +127,7 @@ const theories: Theory[] = [
   },
 ];
 
-export default async function HomePage() {
-  let products: Product[] = [];
-
-  if (hasShopifyConfiguration) {
-    try {
-      const data = await shopifyFetch<{ products: { nodes: Product[] } }>(
-        PRODUCTS_QUERY,
-        { first: 100 }
-      );
-      products = data.products.nodes;
-    } catch (error) {
-      console.error("Unable to load Shopify products", error);
-    }
-  }
-
+export default function HomePage() {
   return (
     <div className="site-shell">
       <nav className="site-nav">
@@ -337,46 +312,7 @@ export default async function HomePage() {
             </div>
           </a>
 
-          <div id="product-catalog">
-            {products.length > 0 && (
-              <div className="product-grid">
-                {products.map((product, index) => (
-                  <article className="product-card" id={`product-card-${index}`} key={product.id}>
-                    <div className="product-visual">
-                      {product.featuredImage ? (
-                        <Image
-                          src={product.featuredImage.url}
-                          alt={product.featuredImage.altText ?? product.title}
-                          fill
-                          sizes="(max-width: 720px) 100vw, 50vw"
-                        />
-                      ) : (
-                        <span className="product-visual-empty">Signal / {String(index + 1).padStart(2, "0")}</span>
-                      )}
-                    </div>
-                    <div className="product-info">
-                      <span className="product-index">System / {String(index + 1).padStart(2, "0")}</span>
-                      <h3 className="product-title">{product.title}</h3>
-                      <p className="product-description">
-                        {product.description || "Explore this system through a guided browser-based experience."}
-                      </p>
-                      <div className="product-bottom">
-                        <span className="price">
-                          ${parseFloat(product.priceRange.minVariantPrice.amount).toFixed(2)} <small>{product.priceRange.minVariantPrice.currencyCode}</small>
-                        </span>
-                        {product.variants.nodes.length > 0 && (
-                          <AddToCartButton
-                            variantId={product.variants.nodes[0].id}
-                            availableForSale={product.availableForSale}
-                          />
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
+          
         </section>
 
         <section className="section" id="transcendent-recursion">
